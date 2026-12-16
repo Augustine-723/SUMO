@@ -118,8 +118,13 @@ def train(root,cfg,alg,seed,episodes,probes,pilot=False):
                 old_actions[name]=a
             model.save(folder/f"episode_{ep:04d}")
             rows.append(row);csvout(folder/"learning.csv",rows)
+            print(f"{'PILOT' if pilot else 'TRAIN'} {alg}-{seed} {ep}/{episodes} reward={row['episode_reward']:.3f}",flush=True)
             if ep%cfg["checkpoint_validation_interval_episodes"]==0 or ep==episodes:
-                results=[evaluate(root,cfg,n,s,model) for n in probes for s in cfg["validation_traffic_seeds"]]
+                results=[]
+                for n in probes:
+                    for s in cfg["validation_traffic_seeds"]:
+                        results.append(evaluate(root,cfg,n,s,model))
+                        print(f"VALIDATE {alg}-{seed} ep={ep} {len(results)}/{len(probes)*len(cfg['validation_traffic_seeds'])}",flush=True)
                 cost=float(np.mean([x["composite_cost"] for x in results]))
                 vals.extend(dict(episode=ep,**x) for x in results);csvout(folder/"validation.csv",vals)
                 if best is None or cost<best["cost"]:
@@ -128,11 +133,11 @@ def train(root,cfg,alg,seed,episodes,probes,pilot=False):
     finally:e.close()
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--output",type=Path,required=True);p.add_argument("--pilot-only",action="store_true");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--output",type=Path,required=True);p.add_argument("--pilot-only",action="store_true");p.add_argument("--config",type=Path,default=ROOT/"configs/time_aware_compact.json");a=p.parse_args()
     root=a.output
     if root.exists() and any(root.iterdir()):raise SystemExit("output must be empty")
     root.mkdir(parents=True,exist_ok=True)
-    cfg=json.loads((ROOT/"configs/time_aware_v1.json").read_text())
+    cfg=json.loads(a.config.read_text())
     assert cfg["reward"]["normalizers"]==SCALES
     assert cfg["episodes"]%2==0
     torch.set_num_threads(1)
@@ -154,6 +159,7 @@ def main():
                 model=ALGS[alg].load(folder/"best",device="cpu")
                 rows.append(dict(method=alg,model_seed=seed,**evaluate(root,cfg,name,s,model)))
             csvout(root/"test.csv",rows)
+            print(f"TEST {len(rows)}/{(1+len(folders))*len(probes)*len(cfg['test_traffic_seeds'])}",flush=True)
     expected=(1+len(folders))*len(probes)*len(cfg["test_traffic_seeds"])
     assert len(rows)==expected
     from time_aware_report import report

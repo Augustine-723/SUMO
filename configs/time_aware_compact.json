@@ -1,0 +1,78 @@
+{
+  "status": "compact_candidate_pending_pilot",
+  "source_commit": "93fb5e8c6d70fa40206f116abb7a9765d7cfbfff",
+  "scenarios": {
+    "morning": {
+      "clock": "08:00",
+      "priority": "motorcycle",
+      "demand": {
+        "motorcycle": 240,
+        "car": 100,
+        "pedestrian": 80
+      }
+    },
+    "noon": {
+      "clock": "12:00",
+      "priority": "pedestrian",
+      "demand": {
+        "motorcycle": 100,
+        "car": 100,
+        "pedestrian": 220
+      }
+    }
+  },
+  "simulation_step_s": 0.2,
+  "decision_interval_s": 5,
+  "injection_s": 1800,
+  "horizon_s": 2700,
+  "algorithms": [
+    "DQN",
+    "PPO"
+  ],
+  "baseline": "priority_actuated",
+  "training_seeds": [
+    11,
+    22,
+    33
+  ],
+  "episodes": 50,
+  "checkpoint_validation_interval_episodes": 10,
+  "validation_traffic_seeds": [
+    101,
+    102
+  ],
+  "test_traffic_seeds": [
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010
+  ],
+  "reward": {
+    "waiting": 0.4,
+    "delay": 0.3,
+    "queue": 0.2,
+    "throughput": 0.1,
+    "overall": 0.5,
+    "priority": 0.5,
+    "switching": 0.05,
+    "normalizers": {
+      "waiting": 500,
+      "delay": 500,
+      "queue": 500,
+      "throughput": 10,
+      "switching": 1
+    }
+  },
+  "observation_version": "research_v2_time_aware",
+  "action_schema": "two_compatible_vehicle_and_perpendicular_pedestrian_groups",
+  "pedestrian_jam_candidate": {
+    "reserve_oncoming_junctions": 0.5,
+    "applied": true
+  }
+}

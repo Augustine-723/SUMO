@@ -16,7 +16,7 @@
 - 主要學習指標：Reward、相鄰 checkpoint 相對權重更新、更新向量 cosine、固定探針狀態下 deterministic action change rate、上午與中午驗證曲線。DQN 排除 target 同步；PPO 分開 actor/critic，若共享層則另標。權重變動不等同不穩定或因果證據。
 
 ## 暫定預算
-沿用 0.2 s 模擬步長、5 s 決策、1800 s 注入 + 900 s 清空、每回合540決策。3 training seeds: 11/22/33；100 episodes/model = 54000 steps；正式預算須前導測試確認後固定。每5回合驗證/分析一次，並保留逐回合 checkpoint。驗證 seeds 101–105，測試 seeds 2001–2020，兩場景分別使用共同交通種子。驗證選模以兩場景平均固定 composite cost 最低，平手選早期 checkpoint；最後一次獨立測試所有六模型及一個 baseline，共 280 cases。驗證與測試資料不得用於訓練；測試不可用於調參。多 seed 報告平均與標準差，明確標示未完成案例。
+沿用 0.2 s 模擬步長、5 s 決策、1800 s 注入 + 900 s 清空、每回合540決策。3 training seeds: 11/22/33；50 episodes/model = 27000 steps；正式預算須前導測試確認後固定。每10回合驗證一次（權重與策略仍逐回合分析），並保留逐回合 checkpoint。驗證 seeds 101–102，測試 seeds 2001–2010，兩場景分別使用共同交通種子。驗證選模以兩場景平均固定 composite cost 最低，平手選早期 checkpoint；最後一次獨立測試所有六模型及一個 baseline，共 140 cases。驗證與測試資料不得用於訓練；測試不可用於調參。多 seed 報告平均與標準差，明確標示未完成案例。
 
 ## 安全及已知阻擋
 舊 v5 DQN/11 episode19 pedestrian jam。候選 reserve-oncoming.junctions=0.5 僅通過三個固定回歸，尚非新研究驗證。先回歸驗證，再確認兩場景及各合法相位；零碰撞、teleport、jam、未完成等品質門檻先保留，變更需新協定及理由。安全約束不可透過 reward 抵換。新研究重新訓練，不續接舊模型。
@@ -30,6 +30,9 @@
 - [ ] 權重與策略 logger、固定探針集合
 - [ ] Pilot、凍結實驗協定
 - [ ] 六模型正式訓練及驗證選模
-- [ ] 280 案獨立評估、圖表及報告
+- [ ] 140 案獨立評估、圖表及報告
 
 敏感度分析選做；梯度衝突、多路口、真實部署不納入核心。所有數值為建議初始設計，非既有成果或現地資料。
+
+## 2026-12-16 精簡協定
+新預設 `configs/time_aware_compact.json`；舊 `time_aware_v1.json` 不變。因課堂時間及驗證成本縮減預算，不根據演算法表現挑選設定。新 study 從頭訓練，原本 `results/formal` 保存為歷史前導紀錄，不混入正式排名。總計 300 訓練 + 120 驗證 + 140 測試，另 14 pilot/probe。尚未執行新版實驗，不保證收斂。
