@@ -128,7 +128,7 @@ class GateEnv(gym.Env):
             self.links = SignalLinks(ET.parse(net_file))
             self.replay = ReplaySignal(self.plan, self.links) if self.plan else None
             routes(self.bins, self.traffic_seed, route_file, net_file, self.directions)
-            self.research = ResearchMetrics(ET.parse(net_file), ET.parse(route_file))
+            self.research = self.make_metrics(ET.parse(net_file), ET.parse(route_file))
             self.route_hash = hashlib.sha256(route_file.read_bytes()).hexdigest()
             label = uuid4().hex
             command = ["sumo", "-n", str(net_file), "-r", str(route_file), "--seed", str(self.traffic_seed),
@@ -137,7 +137,7 @@ class GateEnv(gym.Env):
                          "--collision.action", "warn", "--collision.check-junctions", "true",
                          "--step-length", "0.2", "--no-step-log", "true"]
             command += ["--error-log", str(self.directory / "sumo.log")]
-            command += pedestrian_options()
+            command += self.simulation_options()
             if self.record_trace:
                 command += ["--fcd-output", str(self.directory / "trace.xml.gz")]
             traci.start(command, label=label)
@@ -180,6 +180,15 @@ class GateEnv(gym.Env):
                                     "observation_names": ResearchMetrics.observation_names() if self.observation_version == "research_v1" else None,
                                     "signal_plan_sha256": self.plan.sha256 if self.plan else None,
                                     "pedestrian_plan_sha256": self.service_plan.sha256 if self.service_plan else None}
+
+    def make_metrics(self, net, traffic):
+        return ResearchMetrics(net, traffic)
+
+    def simulation_options(self):
+        return pedestrian_options()
+
+    def compute_reward(self, costs):
+        return reward_from_components(self.reward_profile, costs)
 
     def observation(self):
         if self.observation_version == "research_v1":
@@ -255,7 +264,7 @@ class GateEnv(gym.Env):
             if self.time >= self.horizon:
                 break
         costs = {k: self.research.costs[k] - before[k] for k in COMPONENTS}
-        reward = reward_from_components(self.reward_profile, costs)
+        reward = self.compute_reward(costs)
         self.reward_total += reward
         if self.record_trace:
             self.cost_writer.writerow({"time_s": self.time, **costs, "reward": reward, "episode_reward": self.reward_total})
