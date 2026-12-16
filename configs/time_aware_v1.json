@@ -1,5 +1,5 @@
 {
-  "status": "draft_not_runtime_enabled",
+  "status": "candidate_pending_pilot",
   "source_commit": "93fb5e8c6d70fa40206f116abb7a9765d7cfbfff",
   "scenarios": {
     "morning": {
@@ -73,13 +73,19 @@
     "throughput": 0.1,
     "overall": 0.5,
     "priority": 0.5,
-    "switching": null,
-    "normalizers": null
+    "switching": 0.05,
+    "normalizers": {
+      "waiting": 500,
+      "delay": 500,
+      "queue": 500,
+      "throughput": 10,
+      "switching": 1
+    }
   },
   "observation_version": "research_v2_time_aware",
-  "action_schema": "pending_legal_phase_validation",
+  "action_schema": "two_compatible_vehicle_and_perpendicular_pedestrian_groups",
   "pedestrian_jam_candidate": {
     "reserve_oncoming_junctions": 0.5,
-    "applied": false
+    "applied": true
   }
 }
