@@ -65,16 +65,16 @@ class ScheduleEnv(Env):
         rng=random.Random(seed);self.schedule=[]
         for i in range(episodes//2+2):
             names=["morning","noon"];rng.shuffle(names);self.schedule.extend(names)
-        self.seed=seed;self.index=0;self.inner=make(root,cfg,"morning")
+        self.seed=seed;self.index=0;self.active_index=None;self.inner=make(root,cfg,"morning")
         self.observation_space=self.inner.observation_space;self.action_space=self.inner.action_space
         self.history=[]
     def reset(self,*,seed=None,options=None):
         super().reset(seed=seed)
         self.inner.close()
-        name=self.schedule[self.index]
+        self.active_index=len(self.history)
+        name=self.schedule[self.active_index]
         self.inner=make(self.root,self.cfg,name)
-        obs,info=self.inner.reset(seed=1_000_000+self.seed*10000+self.index)
-        self.index+=1
+        obs,info=self.inner.reset(seed=1_000_000+self.seed*10000+self.active_index)
         return obs,info
     def step(self,a):
         obs,r,term,trunc,info=self.inner.step(a)
@@ -99,7 +99,7 @@ def train(root,cfg,alg,seed,episodes,probes,pilot=False):
     model.study_budget=steps*episodes
     try:
         for ep in range(1,episodes+1):
-            # Keep SB3's schedule tied to full budget, not per-episode resets.
+            # Keep SB3 schedule tied to full budget; automatic resets do not consume a scenario.
             model.learn(total_timesteps=steps,reset_num_timesteps=False)
             if model.num_timesteps!=ep*steps or len(e.history)!=ep:raise RuntimeError("budget mismatch")
             current=vectors(model,alg)
