@@ -1,0 +1,14 @@
+case,traffic_seed,seconds,vehicle_arrivals,pedestrian_arrivals,collisions,vehicle_teleports,pedestrian_teleports,unfinished_vehicles,unfinished_pedestrians,jammed_pedestrians,emergency_braking,emergency_stops
+actuated-1220001,1220001,2700.0,378,112,0,0,0,0,0,0,0,0
+alternate-101,101,2700.0,378,112,0,0,0,0,0,0,0,0
+candidate-evening,1110003,2700.0,378,112,0,0,0,0,0,0,0,0
+candidate-morning,1110018,2700.0,336,120,0,0,0,0,0,0,0,0
+fixed-1220001,1220001,2700.0,378,112,0,0,0,0,0,0,0,0
+hold_ew-42,42,2700.0,378,112,0,0,0,0,0,0,0,0
+hold_ns-42,42,2700.0,378,112,0,0,0,0,0,0,0,0
+legacy-morning,1110018,2700.0,336,120,0,0,0,0,0,1,0,0
+random-101,101,2700.0,378,112,0,0,0,0,0,0,0,0
+recorded-101,101,2700.0,378,112,0,0,0,0,0,0,0,0
+recorded-1220001,1220001,2700.0,378,112,0,0,0,0,0,0,0,0
+recorded-42,42,2700.0,378,112,0,0,0,0,0,0,0,0
+replay-1220001,1220001,2700.0,378,112,0,0,0,0,0,0,0,0

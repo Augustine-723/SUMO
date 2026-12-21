@@ -18,3 +18,5 @@ Default compact protocol: 50 episodes per model, 3 training seeds, validation ev
 New implementation candidate, not validated. The two original compatible phase groups jointly serve vehicles and perpendicular pedestrians, with no independent fixed pedestrian timeline. No separate all-pedestrian phase claimed. Candidate pedestrian striping adjustment is enabled only in new environment. Normalizers and switching weight are engineering initial values. Formal results require actual pilot and full independent evaluation; no example data is substituted.
 
 See docs/research_spec.md, configs/time_aware_v1.json, docs/acceptance.md.
+
+See [experiment progress and results](docs/experiment-results/README.md) for the completed Compact study, observed fixed-time baseline, and threefold-demand evaluation snapshot.
