@@ -2,6 +2,7 @@
 import csv
 import json
 import shutil
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from time_aware_study import ALGS, make, priority_action, quality_errors
 OUT = Path(__file__).resolve().parents[1] / 'results/demand_3x'
 CONFIG = json.loads((SRC/'protocol.json').read_text())['config']
 MODELS = ['fixed_observed','priority_actuated', *(f'{a}-{s}' for a in ALGS for s in CONFIG['training_seeds'])]
+RECORD_TRACE = True
 
 
 def prepare():
@@ -43,7 +45,7 @@ def run(case):
     dest.mkdir(parents=True,exist_ok=True)
     model = ALGS[name.split('-')[0]].load(SRC/'models'/name/'best.zip',device='cpu') if '-' in name else None
     env = make(OUT,CONFIG,scene)
-    env.record_trace = True
+    env.record_trace = RECORD_TRACE
     try:
         obs,_ = env.reset(seed=seed)
         if name == 'fixed_observed':
@@ -54,8 +56,9 @@ def run(case):
             obs,_,term,trunc,info = env.step(action)
         assert term or trunc
         errors = quality_errors(info)
-        for filename in ['trace.xml.gz','gate.net.xml','signal_trace.csv','sumo.log']:
-            shutil.copyfile(env.directory/filename,dest/filename)
+        if RECORD_TRACE:
+            for filename in ['trace.xml.gz','gate.net.xml','signal_trace.csv','sumo.log']:
+                shutil.copyfile(env.directory/filename,dest/filename)
         info.update(scenario=scene,controller=name,quality_errors=errors)
         pending=dest/'info.tmp'
         pending.write_text(json.dumps(info,indent=2))
@@ -66,6 +69,7 @@ def run(case):
 
 
 if __name__=='__main__':
+    RECORD_TRACE = '--metrics-only' not in sys.argv
     prepare()
     torch.set_num_threads(1)
     cases=[(n,s,m) for s in CONFIG['test_traffic_seeds'] for n in NS for m in MODELS]

@@ -9,12 +9,9 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 from xml.etree import ElementTree as ET
 
-import imageio_ffmpeg as ff
 import pandas as pd
-from PIL import Image, ImageDraw
 from demand_3x import CONFIG, MODELS, NS, OUT
 from nchu_signal_plan import is_through
-from video_render import mapbase, label, shape, xy, ink, muted, gold, pink
 
 METRICS = ['average_delay_s','priority_wait_s','car_wait_s','motorcycle_wait_s',
            'pedestrian_wait_s','mean_total_queue','max_total_queue','phase_switches',
@@ -48,6 +45,9 @@ def trajectory(path):
 
 
 def render(group):
+    import imageio_ffmpeg as ff
+    from PIL import Image, ImageDraw
+    from video_render import mapbase, label, shape, xy, ink, muted, gold, pink
     scene,seed=group
     folder=OUT/scene/str(seed)
     paths=[folder/m for m in MODELS]

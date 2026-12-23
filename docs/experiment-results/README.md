@@ -1,25 +1,36 @@
-# 中興大學校門口號誌研究進度
+# Experiment results
 
-## 已完成的實驗
+## Compact formal study
 
-- 歷史行人堵塞回歸。舊設定重現一次堵塞，候選設定通過十二案。[回歸結果](phase2.csv)
-- Compact 正式實驗。前導通過，六個模型共完成 300 回合訓練、120 次驗證、140 次獨立測試。[測試報告](compact/REPORT.md) · [測試資料](compact/test.csv)
-- 原需求模型重播。兩個時段、六個最佳模型與感應式基準共 14 案核對通過。[重播核對表](video-replay.csv)
-- 觀察式固定時序。上午 62 秒週期，中午 102 秒週期，20 案與 Compact 測試使用相同路線。[比較圖](fixed/comparison.png) · [固定時序指標](fixed/fixed.csv)
+The six archived DQN/PPO models completed the compact protocol: 300 training episodes total, 120 validation simulations, and 140 independent test cases. The completion work reused these checkpoints without retraining.
 
-## 三倍需求進度
+- [Compact report](compact/REPORT.md) · [140 test cases](compact/test.csv)
+- [Learning-dynamics charts](compact/learning-dynamics/episode_reward.png) and [two-panel morning/noon policy change](compact/learning-dynamics/policy_change.png)
+- Per-model `learning.csv`, `validation.csv`, and `selection.json`, plus [selected-episode summary](compact/learning-dynamics/selection_summary.csv)
 
-本次快照已保存 60／160 案個別結果。圖表只納入四種方法、八個案例都有結果且路線雜湊一致的交通種子。DQN 與 PPO 在每組車流內各先平均三個既有訓練模型。圖中的細線是跨交通種子的樣本標準差。
+## Demand and fixed-time comparisons
 
-| 場景 | 原需求 | 三倍需求 |
+The 3x evaluation completed 160 controller cases: two scenarios × ten traffic seeds × eight controllers. The paired report averages the three DQN and three PPO model seeds within each traffic seed. `fixed_protected` adds 20 matched-clearance cases at 1x and 20 at 3x.
+
+| Scenario | 1x comparison | 3x comparison |
 |---|---|---|
-| 上午 | [10 組](demand-3x/morning_1x.png) | [3 組](demand-3x/morning_3x.png) |
-| 中午 | [10 組](demand-3x/noon_1x.png) | [3 組](demand-3x/noon_3x.png) |
+| Morning | [morning_1x.png](demand-3x/morning_1x.png) | [morning_3x.png](demand-3x/morning_3x.png) |
+| Noon | [noon_1x.png](demand-3x/noon_1x.png) | [noon_3x.png](demand-3x/noon_3x.png) |
 
-[平均與標準差](demand-3x/summary.csv) · [逐種子對照](demand-3x/paired.csv)
+See [paired cases](demand-3x/paired.csv), [summary](demand-3x/summary.csv), and the [fixed-protected case metrics](fixed/fixed_protected.csv). Every `(demand, scenario, traffic_seed)` group has matching route hashes across controllers. Unfinished vehicles, pedestrian jams, and other safety outcomes remain in the CSVs.
 
-三倍實驗沿用舊權重、超參數和 45 分鐘模擬窗。每個時段、方向與交通類別的需求計數乘三。未完成通行與堵塞案例保留。解讀延滯與等待時需一併查看未完成數。固定組依觀察採 1 秒黃燈並保留衝突保護，其餘控制器採 3 秒黃燈與 2 秒全紅。需求為合成資料。
+## Paired statistics
 
-## 重現
+[Paired Wilcoxon signed-rank results and 95% paired bootstrap intervals](stats/REPORT.md) use ten traffic-seed observations per scenario and demand. DQN/PPO values are averaged across three training seeds before pairing.
 
-使用 SUMO 1.29.0 及 README 指定的 Python 環境。腳本以同層的 `SUMO_P9_Compact_20261217_033532/results/formal_compact` 讀取原驗證權重與交通需求。固定時序使用 `scripts/fixed_observed.py`。三倍需求使用 `scripts/demand_3x.py`，影片及指標由 `scripts/demand_3x_report.py` 產生，再用 `scripts/demand_comparison_charts.py` 匯出四張比較圖。原始軌跡、MP4 及模型權重保存在本機。
+## Chart selection
+
+The experiment-results docs publish only six PNGs: the two compact learning-dynamics figures above and the four demand comparison figures in the table. Other diagnostics remain as underlying CSV data or local experiment outputs.
+
+## Interpretation caveats
+
+Demand is synthetic, including the demand paired with field-observed signal timing. The network models two compatible phase groups serving vehicles and perpendicular pedestrians; it does not include an exclusive all-pedestrian phase. `fixed_observed` is the distinct field-timing reference with 1s yellow and 0s all-red. The matched-clearance group (`fixed_protected`, `priority_actuated`, DQN, PPO) uses 3s yellow and 2s all-red. The 3x scenarios multiply each time period, direction, and traffic-class demand count by three. Interpret delay and waiting alongside unfinished counts and jam indicators.
+
+## Reproduction
+
+Use SUMO 1.29.0 and the Python environment in the project README. `scripts/fixed_observed.py` and `scripts/demand_3x.py` use `results/formal_compact/` when the sibling archive directory is absent. The 3x case report can be rebuilt with `python scripts/demand_3x_report.py --summary`, charts and paired CSVs with `python scripts/publish_experiment_results.py`, and paired statistics with `python scripts/paired_stats.py`.

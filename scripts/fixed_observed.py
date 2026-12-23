@@ -12,7 +12,8 @@ from nchu_signal_plan import SafetyTransitions, is_through
 from time_aware_env import TimeEnv
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT.parent / 'SUMO_P9_Compact_20261217_033532/results/formal_compact'
+ARCHIVE = ROOT.parent / 'SUMO_P9_Compact_20261217_033532/results/formal_compact'
+SRC = ARCHIVE if ARCHIVE.exists() else ROOT / 'results/formal_compact'
 OUT = ROOT / 'results/fixed_observed'
 NS = {'morning':30, 'noon':70}
 

@@ -1,0 +1,18 @@
+--- configs/time_aware_compact.json
++++ configs/time_aware_compact_sw001.json
+@@ -1,5 +1,5 @@
+ {
+-  "status": "compact_candidate_pending_pilot",
++  "status": "ablation_sw001_single_factor",
+   "source_commit": "93fb5e8c6d70fa40206f116abb7a9765d7cfbfff",
+   "scenarios": {
+     "morning": {
+@@ -60,7 +60,7 @@
+     "throughput": 0.1,
+     "overall": 0.5,
+     "priority": 0.5,
+-    "switching": 0.05,
++    "switching": 0.01,
+     "normalizers": {
+       "waiting": 500,
+       "delay": 500,
