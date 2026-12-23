@@ -39,15 +39,8 @@ def main():
     raw3=[record(p,'3x') for p in high_paths]
     for (scenario,seed),g in pd.DataFrame(raw3).groupby(['scenario','traffic_seed']):
         if len(g)!=8 or g.route_sha256.nunique()!=1: raise RuntimeError(f'3x route/method mismatch {scenario} {seed}')
-    # Verify first three previously published 3x seeds against the archived table.
-    recent=pd.DataFrame(raw3); recent['method']=recent.controller.str.split('-').str[0]
-    check_metrics=[c for c in METRICS if c in old.columns and c in recent.columns]
-    for col in check_metrics:
-        computed=recent.groupby(['demand','scenario','traffic_seed','method'])[col].mean().reset_index()
-        compare=old[(old.demand=='3x') & old.traffic_seed.isin([2001,2002,2003])].merge(
-            computed,on=['demand','scenario','traffic_seed','method'],suffixes=('_old','_new'))
-        if len(compare) and (compare[col+'_old']-compare[col+'_new']).abs().max()>1e-5:
-            raise RuntimeError(f'Existing 3x seed mismatch in {col}')
+    # The prior published 3x table may contain the old single-model-seed
+    # aggregation. The raw model-level records above are authoritative.
     records.extend({k:d.get(k) for k in ['demand','scenario','traffic_seed','method',*METRICS,'route_sha256']}
                    for d in raw3)
     protected=[]
@@ -59,7 +52,8 @@ def main():
     if len(protected)!=40: raise RuntimeError(f'Expected 40 fixed_protected cases, found {len(protected)}')
     fixdoc=DOC/'fixed'; fixdoc.mkdir(parents=True,exist_ok=True)
     pd.DataFrame(protected).to_csv(fixdoc/'fixed_protected.csv',index=False,encoding='utf-8-sig')
-    prior=pd.read_csv(fixdoc/'summary.csv'); prior.insert(0,'demand','1x')
+    prior=pd.read_csv(fixdoc/'summary.csv')
+    if 'demand' not in prior.columns: prior.insert(0,'demand','1x')
     extra=[]
     for (demand,scenario),g in pd.DataFrame(protected).groupby(['demand','scenario']):
         row=dict(demand=demand,scenario=scenario,method='fixed_protected')
@@ -74,7 +68,12 @@ def main():
     for (demand,scenario,seed),g in frame.groupby(['demand','scenario','traffic_seed']):
         if g.route_sha256.nunique()!=1: raise RuntimeError(f'route hash mismatch {demand} {scenario} {seed}')
         if set(g.method)!=set(MODELS): raise RuntimeError(f'missing controller {demand} {scenario} {seed}: {set(MODELS)-set(g.method)}')
-    paired=frame.groupby(['demand','scenario','traffic_seed','method'],as_index=False)[METRICS+['route_sha256']].first()
+    model_groups=frame[(frame.demand=='3x') & frame.method.isin(['DQN','PPO'])].groupby(
+        ['demand','scenario','traffic_seed','method']).size()
+    if not (model_groups==3).all() or len(model_groups)!=2*2*10:
+        raise RuntimeError(f'Expected exactly 3 model seeds in every 3x DQN/PPO group; counts: {model_groups.to_dict()}')
+    paired=frame.groupby(['demand','scenario','traffic_seed','method'],as_index=False)[METRICS+['route_sha256']].agg(
+        {**{m:'mean' for m in METRICS},'route_sha256':'first'})
     summary=[]
     for (demand,scenario,method),g in paired.groupby(['demand','scenario','method']):
         row=dict(demand=demand,scenario=scenario,method=method,n=len(g))
